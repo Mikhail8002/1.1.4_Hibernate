@@ -1,13 +1,10 @@
 package jm.task.core.jdbc.dao;
-
 import jm.task.core.jdbc.model.User;
 import jm.task.core.jdbc.util.Util;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import static jm.task.core.jdbc.util.Util.getConnection;
 
 public class UserDaoJDBCImpl implements UserDao {
 
@@ -30,9 +27,17 @@ public class UserDaoJDBCImpl implements UserDao {
 
         try (PreparedStatement stat = connection.prepareStatement(sql)) {
             stat.execute();
+            connection.commit();
+
 
         } catch (SQLException e) {
             e.printStackTrace();
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+
         }
     }
 
@@ -40,9 +45,15 @@ public class UserDaoJDBCImpl implements UserDao {
         String sql = "DROP TABLE IF EXISTS user";
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(sql);
+            connection.commit();
             System.out.println("Table was dropped");
         } catch (SQLException e) {
             e.printStackTrace();
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 
@@ -55,11 +66,17 @@ public class UserDaoJDBCImpl implements UserDao {
             preparedStatement.setByte(3, age);
 
             preparedStatement.executeUpdate();
+            connection.commit();
             System.out.println("User was added!");
 
 
         } catch (SQLException e) {
             e.printStackTrace();
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 
@@ -70,10 +87,17 @@ public class UserDaoJDBCImpl implements UserDao {
             {
                 preparedStatement.setLong(1, id);
                 preparedStatement.executeUpdate();
+                connection.commit();
                 System.out.println("User was removed!");
+
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+
         }
     }
 
@@ -91,11 +115,17 @@ public class UserDaoJDBCImpl implements UserDao {
                 user.setLastName(resultSet.getString("LASTNAME"));
                 user.setAge(resultSet.getByte("AGE"));
                 users.add(user);
+                connection.commit();
             }
             System.out.println("List of users is ready!");
 
         } catch (SQLException e) {
             e.printStackTrace();
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
         }
         return users;
     }
@@ -105,7 +135,13 @@ public class UserDaoJDBCImpl implements UserDao {
         String sql = "TRUNCATE TABLE USER";
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.execute();
+            connection.commit();
         } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             System.out.println("ERROR");
         }
     }
