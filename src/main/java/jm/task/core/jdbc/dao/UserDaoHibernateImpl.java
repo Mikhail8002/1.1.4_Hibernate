@@ -23,9 +23,9 @@ public class UserDaoHibernateImpl implements UserDao {
                 );""";
         try(Session session = sessionFactory.getCurrentSession()) {
 
-            session.beginTransaction(); // открываем транзакцию
-            session.createSQLQuery(sql).executeUpdate(); // сохраняем объект в БД
-            session.getTransaction().commit(); // закрываем транзакцию
+            session.beginTransaction();
+            session.createSQLQuery(sql).executeUpdate();
+            session.getTransaction().commit();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -37,7 +37,7 @@ public class UserDaoHibernateImpl implements UserDao {
 
         try (Session session = sessionFactory.getCurrentSession()) {
             session.beginTransaction();
-            session.createSQLQuery(sql).executeUpdate(); // сохраняем объект в БД
+            session.createSQLQuery(sql).executeUpdate();
             session.getTransaction().commit();
         } catch (Exception e) {
             e.printStackTrace();
@@ -50,8 +50,8 @@ public class UserDaoHibernateImpl implements UserDao {
         try (Session session = sessionFactory.getCurrentSession()) {
             User user = new User(name, lastName, age);
 
-            session.beginTransaction(); // открываем транзакцию
-            session.save(user); // сохраняем объект в БД
+            session.beginTransaction();
+            session.save(user);
             session.getTransaction().commit();
         } catch (Exception e) {
             e.printStackTrace();

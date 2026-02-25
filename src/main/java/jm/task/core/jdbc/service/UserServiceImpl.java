@@ -9,7 +9,7 @@ public class UserServiceImpl implements UserService {
 
 
 
-    UserDao userDaoHibernate = new UserDaoHibernateImpl();
+    private static UserDao userDaoHibernate = new UserDaoHibernateImpl();
 
     public void createUsersTable() { userDaoHibernate.createUsersTable();}
     public void dropUsersTable() { userDaoHibernate.dropUsersTable(); }
