@@ -7,11 +7,8 @@ import java.util.List;
 
 public class UserDaoHibernateImpl implements UserDao {
     private final SessionFactory sessionFactory = Util.getConnection();
-
     public UserDaoHibernateImpl() {
-
     }
-
     @Override
     public void createUsersTable() {
         String sql = """
@@ -62,7 +59,6 @@ public class UserDaoHibernateImpl implements UserDao {
     public void removeUserById(long id) {
 
         try (Session session = sessionFactory.getCurrentSession()) {
-
             session.beginTransaction();
             User user = session.get(User.class, id);
             session.delete(user);
@@ -72,12 +68,10 @@ public class UserDaoHibernateImpl implements UserDao {
             e.printStackTrace();
         }
     }
-
     @Override
     public List<User> getAllUsers() {
         return sessionFactory.openSession().createQuery("from User").list();
     }
-
 
     @Override
     public void cleanUsersTable() {

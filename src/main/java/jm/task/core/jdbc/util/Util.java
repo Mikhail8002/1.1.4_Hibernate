@@ -2,23 +2,39 @@ package jm.task.core.jdbc.util;
 import jm.task.core.jdbc.model.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.cfg.Configuration;
+import org.hibernate.cfg.Environment;
+import org.hibernate.service.ServiceRegistry;
+import java.util.Properties;
 
 public class Util {
+    private static SessionFactory sessionFactory;
+
     public static final SessionFactory getConnection() {
-        Transaction transaction = null;
-        SessionFactory sessionFactory = new Configuration()
-                .configure("hibernate.cfg.xml")
-                .addAnnotatedClass(User.class)
-                .buildSessionFactory();
-        try {
-            Session session = sessionFactory.getCurrentSession();
-            session.beginTransaction();
-            session.getTransaction().commit();
-        } catch (Exception e) {
-            if (transaction != null) {
-                transaction.rollback();
+        if (sessionFactory == null) {
+            Configuration configuration = new Configuration();
+            Properties properties = new Properties();
+            properties.put(Environment.DRIVER, "com.mysql.cj.jdbc.Driver");
+            properties.put(Environment.URL, "jdbc:mysql://localhost:3306/mydbtest?useSSL=false");
+            properties.put(Environment.USER, "root");
+            properties.put(Environment.PASS, "root");
+            properties.put(Environment.DIALECT, "org.hibernate.dialect.MySQL8Dialect");
+            properties.put(Environment.SHOW_SQL, "true");
+            properties.put(Environment.HBM2DDL_AUTO, "update");
+            properties.put(Environment.CURRENT_SESSION_CONTEXT_CLASS, "thread");
+            configuration.setProperties(properties);
+            configuration.addAnnotatedClass(User.class);
+            ServiceRegistry serviceRegistry = new StandardServiceRegistryBuilder()
+                    .applySettings(configuration.getProperties()).build();
+
+            sessionFactory = configuration.buildSessionFactory(serviceRegistry);
+            try {
+                Session session = sessionFactory.getCurrentSession();
+                session.beginTransaction();
+                session.getTransaction().commit();
+
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
